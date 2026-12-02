@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ma Cave</title>
+<link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6a1430">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ma Cave"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calme et pratique, un carnet de cave qu'on tient debout devant les casiers
+   IDEA: le casier à bouteilles vu de face, culots alignés
+   PICTURE: un casier de 100 places dont chaque culot prend la couleur du vin
+   COLOUR and TYPE: bordeaux profond, blanc, rosé vif ; Fraunces pour les titres, Inter pour le reste
+   LAYOUT: bandeau bordeaux avec le casier, listes en une colonne, onglets en bas sur téléphone */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#150a0f);--ink:light-dark(#22151b,#f4eaed);--mute:light-dark(#76626a,#b8a4ab);--line:light-dark(#eee2e6,#36232c);--soft:light-dark(#f8f1f3,#22131a);--wine:light-dark(#6a1430,#4b0e22);--acc:light-dark(#b0234f,#ff8db0);--onacc:light-dark(#fff,#2a0b16);--ok:light-dark(#2f6b3a,#8fd19c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:26px;margin-bottom:14px}h3{font-size:19px;margin:24px 0 8px}
+button,input,select,textarea{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{background:var(--wine);color:#fff;padding:calc(14px + env(safe-area-inset-top)) max(5vw,16px) 12px;display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap}
+header h1{font-size:28px}
+.sync{font-size:13px;display:flex;align-items:center;gap:6px;opacity:.85}
+.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:#f3b8c6}.sync.ok::before{background:#9be3a8}
+nav{display:flex;gap:4px;margin-left:auto}
+nav a{color:#fff;text-decoration:none;padding:8px 14px;border-radius:999px;font-weight:500;min-height:44px;display:flex;align-items:center;gap:8px}
+nav a[aria-current]{background:rgba(255,255,255,.17)}
+nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:700px){nav{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;background:var(--wine);justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(0,0,0,.18)}nav a{flex-direction:column;gap:2px;font-size:12px;padding:6px 10px}.sync{margin-left:auto}}
+@media(min-width:701px){body{padding-bottom:0}}
+.hero{background:var(--wine);color:#fff;padding:12px max(5vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.rack{width:100%;max-width:420px;justify-self:end}.rack svg{display:block;width:100%;height:auto}
+.kick{margin:0 0 4px;opacity:.8}
+.big{font-family:Fraunces,Georgia,serif;font-size:clamp(64px,11vw,104px);line-height:1;font-weight:600}.bigl{font-size:22px;margin-left:6px}
+.sub{margin:8px 0 14px;opacity:.9}
+.legende{list-style:none;padding:0;margin:0 0 22px;display:flex;flex-wrap:wrap;gap:8px 18px}.legende li{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:var(--acc);color:var(--onacc);border:0;border-radius:999px;padding:11px 22px;min-height:46px;font-weight:600;cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.4;cursor:default}.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.clair{background:#fff;color:#6a1430}.btn.danger{background:#b3261e;color:#fff}
+.lien{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 6px}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(24px,5vw,56px)}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.hero{grid-template-columns:minmax(0,1fr);padding-top:4px}.rack{justify-self:center;max-width:340px}}
+.note{background:var(--soft);border-radius:14px;padding:14px 16px;margin-bottom:26px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.note p{margin:0}
+.vin{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.vin:hover b{color:var(--acc)}
+.vin b{display:block;font-weight:600}.vin small{display:block;color:var(--mute);font-size:14px}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:21px;line-height:1;cursor:pointer}
+.qty button:disabled{opacity:.35;cursor:default}
+.qty span{min-width:2.2ch;text-align:center;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;margin-top:5px;font-size:13px;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.tag.passe{background:light-dark(#fde4e4,#4a1717);color:light-dark(#9b1c1c,#ffb4b4)}
+.tag.urgent{background:light-dark(#fff0d4,#3f2c0c);color:light-dark(#8a5a00,#ffd27a)}
+.tag.pret{background:light-dark(#e3f3e6,#15301b);color:var(--ok)}
+.tag.garde{background:var(--soft);color:var(--mute)}
+.vide{color:var(--mute)}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5ch;gap:10px;align-items:center;margin:9px 0;font-size:15px}
+.bar>div{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.outils{display:grid;gap:12px;margin-bottom:8px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;white-space:nowrap;cursor:pointer;display:flex;align-items:center;gap:7px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ligne2{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;color:var(--mute);font-size:15px}
+.ligne2 select{width:auto;min-height:44px;padding:8px 10px}
+.ligne2 label{display:flex;align-items:center;gap:8px;margin:0;font-weight:400;cursor:pointer}.ligne2 input{width:20px;height:20px;min-height:0}
+input,select,textarea{width:100%;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-height:46px}
+textarea{resize:vertical}
+label,legend{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+form{max-width:640px;display:grid;gap:18px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.req{color:var(--acc);white-space:nowrap}
+fieldset{border:0;padding:0;margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{margin:0;font-weight:400;position:relative}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.seg span{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer}
+.seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.aide{font-size:13px;color:var(--mute);margin:6px 0 0}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.hist small{display:block;color:var(--mute);font-size:14px}
+.sg{font-weight:600;font-variant-numeric:tabular-nums;text-align:center;border-radius:8px;padding:4px 0}
+.sg.in{background:light-dark(#e3f3e6,#15301b);color:var(--ok)}.sg.out{background:var(--soft);color:var(--acc)}
+.ov{position:fixed;inset:0;background:rgba(20,6,12,.55);display:none;z-index:10;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px max(20px,4vw) calc(24px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sheet{animation:none}}
+@media(min-width:701px){.ov{align-items:center}.sheet{border-radius:20px}}
+.shead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start}
+.shead .dot{width:22px;height:22px;margin-top:6px}.shead h2{margin:0}.mute{color:var(--mute);margin:4px 0 0}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:24px;cursor:pointer}
+.stock{margin-top:16px;color:var(--mute)}.stock b{font-family:Fraunces,Georgia,serif;font-size:40px;color:var(--ink);margin-right:6px}
+dl{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:8px 14px;margin:8px 0 0}dt{color:var(--mute)}dd{margin:0}
+.ouvre{background:var(--soft);border-radius:14px;padding:16px;margin:16px 0}.ouvre p{margin:0 0 8px}
+.stars-in{display:flex;gap:2px;margin-bottom:10px}
+.stars-in button{width:44px;height:44px;border:0;background:none;font-size:28px;color:var(--line);cursor:pointer}.stars-in button.on{color:#d6a21e}
+.notes{list-style:none;padding:0;margin:0}.notes li{padding:10px 0;border-bottom:1px solid var(--line)}.notes p{margin:4px 0 0}
+.stars{color:#d6a21e;letter-spacing:1px}.stars .off{color:var(--line)}
+.intro{max-width:640px}.etapes{padding-left:1.4em;max-width:640px}.etapes li{margin:8px 0}.wrap a:not(.btn){color:var(--acc)}code{font-size:14px;background:var(--soft);padding:1px 5px;border-radius:5px}
+@media(max-width:700px){nav a{padding:6px 4px;font-size:11px}}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:701px){.toast{bottom:28px}}
+</style></head><body>
+<header>
+  <h1>Ma Cave</h1>
+  <span id="sync" class="sync">Connexion…</span>
+  <nav aria-label="Navigation">
+    <a href="#accueil"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/></svg>Accueil</a>
+    <a href="#cave"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="7" cy="17" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>Ma cave</a>
+    <a href="#ajouter"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Ajouter</a>
+    <a href="#historique"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Historique</a>
+    <a href="#reglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Réglages</a>
+  </nav>
+</header>
+
+<main>
+<section id="v-accueil">
+  <div class="hero">
+    <div id="rack" class="rack"></div>
+    <div>
+      <p class="kick">Dans votre cave aujourd'hui</p>
+      <div><span class="big" id="tot">0</span><span class="bigl" id="totl">bouteille</span></div>
+      <p class="sub" id="refs">0 référence</p>
+      <ul id="legende" class="legende"></ul>
+      <a class="btn clair" href="#ajouter">Ajouter un vin</a>
+    </div>
+  </div>
+  <div class="wrap">
+    <div id="local" class="note" hidden><p>Cet appareil n'est pas encore relié à votre cave.</p><a class="btn" href="#reglages">Connecter cet appareil</a></div>
+    <div class="cols">
+      <div><h2>À boire maintenant</h2><div id="aboire"></div></div>
+      <div><h2>Par région</h2><div id="regions"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="v-cave" class="wrap" hidden>
+  <h2>Ma cave</h2>
+  <div class="outils">
+    <input id="q" type="search" placeholder="Rechercher : nom, domaine, région, casier…" aria-label="Rechercher un vin" autocomplete="off">
+    <div class="chips" id="chips" role="group" aria-label="Couleur">
+      <button class="chip" data-c="tous" aria-pressed="true">Tous</button>
+      <button class="chip" data-c="rouge" aria-pressed="false"><i class="dot" style="background:#b5254f"></i>Rouge</button>
+      <button class="chip" data-c="blanc" aria-pressed="false"><i class="dot" style="background:#e8d67c"></i>Blanc</button>
+      <button class="chip" data-c="rose" aria-pressed="false"><i class="dot" style="background:#f2a5b8"></i>Rosé</button>
+      <button class="chip" data-c="bulles" aria-pressed="false"><i class="dot" style="background:#dbe8ec"></i>Effervescent</button>
+      <button class="chip" data-c="doux" aria-pressed="false"><i class="dot" style="background:#d8962c"></i>Liquoreux</button>
+    </div>
+    <div class="ligne2">
+      <span id="nb"></span>
+      <label><input type="checkbox" id="epuises"> Afficher les vins épuisés</label>
+      <select id="tri" aria-label="Trier par"><option value="nom">Trier par nom</option><option value="garde">Trier par urgence</option><option value="millesime">Trier par millésime</option><option value="qte">Trier par quantité</option><option value="emplacement">Trier par emplacement</option></select>
+    </div>
+  </div>
+  <div id="liste"></div>
+</section>
+
+<section id="v-ajouter" class="wrap" hidden>
+  <h2 id="ftitre">Ajouter un vin</h2>
+  <form id="f" novalidate>
+    <div><label for="nom">Nom du vin <span class="req">*</span></label><input id="nom" name="nom" required placeholder="Château…, cuvée…" autocomplete="off"></div>
+    <fieldset><legend>Couleur</legend><div class="seg">
+      <label><input type="radio" name="couleur" value="rouge"><span><i class="dot" style="background:#b5254f"></i>Rouge</span></label>
+      <label><input type="radio" name="couleur" value="blanc"><span><i class="dot" style="background:#e8d67c"></i>Blanc</span></label>
+      <label><input type="radio" name="couleur" value="rose"><span><i class="dot" style="background:#f2a5b8"></i>Rosé</span></label>
+      <label><input type="radio" name="couleur" value="bulles"><span><i class="dot" style="background:#dbe8ec"></i>Effervescent</span></label>
+      <label><input type="radio" name="couleur" value="doux"><span><i class="dot" style="background:#d8962c"></i>Liquoreux</span></label>
+    </div></fieldset>
+    <div class="g2">
+      <div><label for="qte">Bouteilles <span class="req">*</span></label><input id="qte" name="qte" type="number" inputmode="numeric" min="0" step="1"></div>
+      <div><label for="millesime">Millésime</label><input id="millesime" name="millesime" type="number" inputmode="numeric" min="1900" max="2100" placeholder="2019"></div>
+    </div>
+    <div class="g2">
+      <div><label for="domaine">Domaine / producteur</label><input id="domaine" name="domaine"></div>
+      <div><label for="appellation">Appellation</label><input id="appellation" name="appellation" placeholder="Pauillac"></div>
+    </div>
+    <div class="g2">
+      <div><label for="region">Région</label><input id="region" name="region" list="regs"></div>
+      <div><label for="emplacement">Emplacement</label><input id="emplacement" name="emplacement" placeholder="Casier B · rangée 3"></div>
+    </div>
+    <div><div class="g2">
+      <div><label for="gardeDe">À boire à partir de</label><input id="gardeDe" name="gardeDe" type="number" inputmode="numeric" placeholder="2026"></div>
+      <div><label for="gardeA">Jusqu'en</label><input id="gardeA" name="gardeA" type="number" inputmode="numeric" placeholder="2032"></div>
+    </div><p class="aide">Sert à afficher les vins « à boire maintenant » et à vous alerter avant qu'ils passent.</p></div>
+    <div class="acts"><button class="btn" id="fok" type="submit">Ajouter à la cave</button><button class="btn ghost" type="button" id="fannule">Annuler</button></div>
+  </form>
+  <datalist id="regs"><option>Alsace</option><option>Beaujolais</option><option>Bordeaux</option><option>Bourgogne</option><option>Champagne</option><option>Corse</option><option>Jura</option><option>Languedoc-Roussillon</option><option>Loire</option><option>Provence</option><option>Savoie</option><option>Sud-Ouest</option><option>Vallée du Rhône</option><option>Étranger</option></datalist>
+</section>
+
+<section id="v-historique" class="wrap" hidden>
+  <h2>Historique</h2>
+  <div id="hist"></div>
+</section>
+
+<section id="v-reglages" class="wrap" hidden>
+  <h2>Réglages</h2>
+  <div id="cle-ok" class="note" hidden><p>Cet appareil est relié à votre cave : vos vins sont enregistrés et partagés avec vos autres appareils.</p><button class="lien" id="oublier" type="button">Déconnecter cet appareil</button></div>
+  <div id="cle-form">
+    <p class="intro">Pour enregistrer vos vins et les retrouver sur l'iPhone, l'iPad et l'ordinateur, Ma Cave a besoin d'une <b>clé d'accès GitHub</b>. Vous la créez une seule fois, puis vous la collez ici sur chaque appareil.</p>
+    <ol class="etapes">
+      <li>Ouvrez <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">la page de création de clé</a> sur GitHub, connecté à votre compte.</li>
+      <li><b>Token name</b> : Ma Cave. <b>Expiration</b> : la durée la plus longue proposée.</li>
+      <li><b>Repository access</b> : choisissez <i>Only select repositories</i>, puis <b>ma-cave-donnees</b>.</li>
+      <li><b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b> : <i>Read and write</i>.</li>
+      <li>Cliquez sur <b>Generate token</b>, copiez la clé (elle commence par <code>github_pat_</code>) et gardez-la dans vos notes pour vos autres appareils.</li>
+    </ol>
+    <form id="fcle" novalidate><label for="cle">Clé d'accès</label><input id="cle" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"><div class="acts"><button class="btn" type="submit">Connecter cet appareil</button></div></form>
+  </div>
+  <h3>Sauvegarde</h3>
+  <p class="intro">Téléchargez une copie de votre cave, ou remplacez la cave par une copie enregistrée.</p>
+  <div class="acts"><button class="btn ghost" id="exp" type="button">Exporter la cave</button><label class="btn ghost" for="imp">Importer une sauvegarde</label><input type="file" id="imp" accept="application/json,.json" hidden></div>
+  <div id="impconf" class="note" hidden><p id="imptxt"></p><div class="acts" style="margin:0"><button class="btn danger" id="impok" type="button">Remplacer la cave</button><button class="lien" id="impno" type="button">Annuler</button></div></div>
+</section>
+</main>
+
+<div class="ov" id="ov"><div class="sheet" role="dialog" aria-modal="true" aria-label="Fiche du vin" id="sheetBody"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const GH={owner:'gilbertprvt',repo:'ma-cave-donnees',path:'cave.json'};
+const REPO_API=`https://api.github.com/repos/${GH.owner}/${GH.repo}`;
+const API=REPO_API+'/contents/'+GH.path;
+const Y=new Date().getFullYear();
+const COUL={rouge:['Rouge','#b5254f'],blanc:['Blanc','#e8d67c'],rose:['Rosé','#f2a5b8'],bulles:['Effervescent','#dbe8ec'],doux:['Liquoreux','#d8962c']};
+const CHAMPS=['nom','qte','domaine','appellation','region','millesime','emplacement','gardeDe','gardeA'];
+const NUM=['qte','millesime','gardeDe','gardeA'];
+const VUES=['accueil','cave','ajouter','historique','reglages'];
+const S={vins:[],mvts:[],filtre:'tous',q:'',tri:'nom',epuises:false,edit:null,fiche:null,ouvre:false,note:0,conf:false,charge:true,imp:null};
+const $=s=>document.querySelector(s);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let TOKEN=ls.get('macave.token')||'',busy=0,chain=Promise.resolve();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dte=t=>new Date(+t||0).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const q=v=>Math.max(0,+v.qte||0);
+const col=v=>COUL[v.couleur]||COUL.rouge;
+const titre=v=>(v.nom||'Sans nom')+(v.millesime?' '+v.millesime:'');
+const sous=v=>[v.domaine,v.appellation||v.region].filter(Boolean).join(' · ');
+const byId=id=>S.vins.find(v=>v.id===id);
+const garde=v=>v.gardeDe&&v.gardeA?v.gardeDe+' – '+v.gardeA:v.gardeA?"jusqu'en "+v.gardeA:v.gardeDe?'à partir de '+v.gardeDe:'';
+function statut(v){
+  const a=+v.gardeA||0,d=+v.gardeDe||0;
+  if(!a&&!d)return null;
+  if(a&&Y>a)return{k:'passe',l:'Apogée dépassée'};
+  if(a&&Y===a)return{k:'urgent',l:'À boire cette année'};
+  if(!d||Y>=d)return{k:'pret',l:'Prêt à boire'};
+  return{k:'garde',l:'Prêt dès '+d};
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2800)}
+function etat(txt,ok){const s=$('#sync');s.textContent=txt;s.classList.toggle('ok',!!ok)}
+
+/* ---------- Stockage : un fichier cave.json dans le dépôt privé GitHub ---------- */
+const b64e=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(r)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const hdr=()=>({Authorization:'Bearer '+TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
+const propre=d=>({vins:Array.isArray(d&&d.vins)?d.vins.filter(v=>v&&typeof v==='object'&&v.id):[],mvts:Array.isArray(d&&d.mvts)?d.mvts.filter(m=>m&&typeof m==='object'):[]});
+async function lire(){
+  const r=await fetch(API,{headers:hdr(),cache:'no-store'});
+  if(r.status===404)return{data:{vins:[],mvts:[]},sha:null};
+  if(!r.ok)throw{status:r.status};
+  const j=await r.json();let d={};
+  try{d=JSON.parse(b64d(j.content||''))}catch(e){}
+  return{data:propre(d),sha:j.sha};
+}
+function ecrire(data,sha,msg){
+  data.mvts.sort((a,b)=>(b.date||0)-(a.date||0));
+  const body={message:msg,content:b64e(JSON.stringify({version:1,maj:Date.now(),vins:data.vins,mvts:data.mvts.slice(0,500)},null,1))};
+  if(sha)body.sha=sha;
+  return fetch(API,{method:'PUT',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+}
+function appliquer(data){
+  S.vins=data.vins;S.mvts=data.mvts.slice().sort((a,b)=>(b.date||0)-(a.date||0));S.charge=false;
+  ls.set('macave.cache',JSON.stringify({vins:S.vins,mvts:S.mvts}));render();
+}
+function erreur(e){
+  const s=e&&e.status;
+  if(s===401){etat('Clé refusée');toast("La clé d'accès est refusée : reconnectez cet appareil dans Réglages.")}
+  else if(s===403){etat('Accès refusé');toast("La clé ne permet pas d'écrire : vérifiez la permission Contents « Read and write ».")}
+  else if(s===404){etat('Dépôt introuvable');toast('Le dépôt ma-cave-donnees est introuvable avec cette clé.')}
+  else{etat('Hors ligne');toast("Pas de connexion : la dernière modification n'a pas été enregistrée.")}
+}
+async function recharger(){
+  if(!TOKEN||busy)return;
+  try{const r=await lire();if(!busy){appliquer(r.data);etat('Synchronisé',true)}}
+  catch(e){S.charge=false;render();if(e&&e.status)erreur(e);else etat('Hors ligne')}
+}
+function commit(fn,msg){
+  if(!TOKEN){toast("Connectez d'abord cet appareil dans Réglages.");go('reglages');return Promise.resolve(false)}
+  const loc={vins:S.vins.map(x=>({...x})),mvts:S.mvts.slice()};fn(loc);
+  S.vins=loc.vins;S.mvts=loc.mvts.sort((a,b)=>(b.date||0)-(a.date||0));render();
+  busy++;etat('Enregistrement…');
+  const p=chain.then(async()=>{
+    for(let i=0;i<4;i++){
+      const cur=await lire();fn(cur.data);
+      const r=await ecrire(cur.data,cur.sha,msg);
+      if(r.ok){appliquer(cur.data);return true}
+      if(r.status===409||r.status===422){await new Promise(z=>setTimeout(z,500*(i+1)));continue}
+      throw{status:r.status};
+    }
+    throw{status:409};
+  }).catch(e=>{erreur(e);return false}).finally(()=>{busy--;if(!busy){if($('#sync').textContent==='Enregistrement…')etat('Synchronisé',true);recharger()}});
+  chain=p.catch(()=>{});return p;
+}
+const nv=(v,type,n,extra)=>({id:uid(),date:Date.now(),vinId:v.id,nom:titre(v),type,qte:n,...extra});
+const trouve=(d,id)=>d.vins.find(y=>y.id===id);
+function plus(v){
+  const m=nv(v,'entree',1);toast('+1 '+titre(v));
+  return commit(d=>{const x=trouve(d,v.id);if(!x)return;x.qte=q(x)+1;d.mvts.unshift(m)},'+1 '+titre(v));
+}
+function boire(v,note,comm){
+  const t=Date.now(),m=nv(v,'sortie',1,note?{note}:{});toast('Bonne dégustation !');
+  return commit(d=>{const x=trouve(d,v.id);if(!x)return;x.qte=Math.max(0,q(x)-1);if(note||comm)x.notes=[...(x.notes||[]),{date:t,note,comm}];d.mvts.unshift(m)},'Ouverture : '+titre(v));
+}
+
+/* ---------- Navigation ---------- */
+function go(h){if(location.hash==='#'+h)route();else location.hash=h}
+function route(){
+  let h=location.hash.slice(1);if(!VUES.includes(h))h='accueil';
+  for(const v of VUES)$('#v-'+v).hidden=v!==h;
+  document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(h==='ajouter')remplir();else S.edit=null;
+  render();window.scrollTo(0,0);
+}
+
+/* ---------- Affichage ---------- */
+function ligne(v){
+  const st=statut(v);
+  return `<div class="vin" data-id="${esc(v.id)}" tabindex="0" role="button"><i class="dot" style="background:${col(v)[1]}"></i><div><b>${esc(titre(v))}</b><small>${esc([sous(v),v.emplacement].filter(Boolean).join(' · '))}</small>${st&&q(v)?`<span class="tag ${st.k}">${esc(st.l)}</span>`:''}</div><div class="qty"><button data-a="moins" aria-label="Ouvrir une bouteille" ${q(v)?'':'disabled'}>−</button><span>${q(v)}</span><button data-a="plus" aria-label="Ajouter une bouteille">+</button></div></div>`;
+}
+function mvtLi(m){
+  const e=m.type==='entree',n=Math.min(5,Math.max(0,+m.note||0));
+  return `<li><span class="sg ${e?'in':'out'}">${e?'+':'−'}${+m.qte||0}</span><div><b>${esc(m.nom)}</b><small>${dte(m.date)} · ${m.ajust?'Ajustement du stock':e?'Entrée en cave':'Bouteille ouverte'}${n?' · '+'★'.repeat(n):''}</small></div></li>`;
+}
+const vide=t=>`<p class="vide">${S.charge&&TOKEN?'Chargement…':t}</p>`;
+
+function renderAccueil(){
+  const vs=S.vins,tot=vs.reduce((a,v)=>a+q(v),0),refs=vs.filter(q).length;
+  $('#tot').textContent=tot;$('#totl').textContent=tot>1?'bouteilles':'bouteille';
+  $('#refs').textContent=refs+' référence'+(refs>1?'s':'');
+  const ks=Object.keys(COUL),b=[];
+  for(const k of ks)for(const v of vs)if((COUL[v.couleur]?v.couleur:'rouge')===k)for(let i=0;i<Math.min(q(v),500);i++)b.push(COUL[k][1]);
+  const n=Math.max(100,Math.ceil(b.length/10)*10),G=40,W=10*G,H=n/10*G;
+  let s=`<rect x="-10" y="-10" width="${W+20}" height="${H+20}" rx="16" fill="rgba(0,0,0,.22)"/>`;
+  for(let r=1;r<n/10;r++)s+=`<rect x="-4" y="${r*G-1.5}" width="${W+8}" height="3" fill="rgba(255,255,255,.07)"/>`;
+  for(let i=0;i<n;i++){const x=i%10*G+G/2,y=Math.floor(i/10)*G+G/2,c=b[i];
+    s+=c?`<circle cx="${x}" cy="${y}" r="16" fill="${c}"/><circle cx="${x}" cy="${y}" r="11" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="3"/><circle cx="${x-6}" cy="${y-6}" r="3.5" fill="rgba(255,255,255,.55)"/>`
+       :`<circle cx="${x}" cy="${y}" r="16" fill="rgba(0,0,0,.25)" stroke="rgba(255,255,255,.12)"/>`;}
+  $('#rack').innerHTML=`<svg viewBox="-10 -10 ${W+20} ${H+20}" role="img" aria-label="Casier : ${tot} bouteilles sur ${n} places">${s}</svg>`;
+  $('#legende').innerHTML=ks.map(k=>{const c=vs.filter(v=>(COUL[v.couleur]?v.couleur:'rouge')===k).reduce((a,v)=>a+q(v),0);return c?`<li><i class="dot" style="background:${COUL[k][1]}"></i>${COUL[k][0]} <b>${c}</b></li>`:''}).join('');
+  const rang={passe:0,urgent:1,pret:2};
+  const ab=vs.filter(v=>q(v)&&statut(v)&&statut(v).k in rang).sort((a,b)=>rang[statut(a).k]-rang[statut(b).k]||(+a.gardeA||9999)-(+b.gardeA||9999)).slice(0,6);
+  $('#aboire').innerHTML=ab.length?ab.map(ligne).join(''):vide(vs.length?"Rien d'urgent. Renseignez la période de garde de vos vins pour les voir apparaître ici.":"Votre cave est vide pour l'instant.");
+  const reg={};for(const v of vs)if(q(v)){const k=v.region||'Non précisée';reg[k]=(reg[k]||0)+q(v)}
+  const arr=Object.entries(reg).sort((a,b)=>b[1]-a[1]),mx=arr.length?arr[0][1]:1;
+  $('#regions').innerHTML=arr.length?arr.map(([k,c])=>`<div class="bar"><span>${esc(k)}</span><div><i style="width:${c/mx*100}%"></i></div><b>${c}</b></div>`).join(''):vide("Aucune bouteille pour l'instant.");
+  $('#local').hidden=!!TOKEN;
+}
+function renderListe(){
+  const t=S.q.trim().toLowerCase();
+  let vs=S.vins.filter(v=>(S.filtre==='tous'||v.couleur===S.filtre)&&(S.epuises||q(v))&&(!t||[v.nom,v.domaine,v.appellation,v.region,v.emplacement,v.millesime].join(' ').toLowerCase().includes(t)));
+  const rang=v=>{const s=statut(v);return s?{passe:0,urgent:1,pret:2,garde:3}[s.k]:4};
+  const tri={nom:(a,b)=>String(a.nom).localeCompare(String(b.nom),'fr'),millesime:(a,b)=>(+a.millesime||9999)-(+b.millesime||9999),qte:(a,b)=>q(b)-q(a),garde:(a,b)=>rang(a)-rang(b)||(+a.gardeA||9999)-(+b.gardeA||9999),emplacement:(a,b)=>String(a.emplacement||'~').localeCompare(String(b.emplacement||'~'),'fr',{numeric:true})};
+  vs.sort(tri[S.tri]||tri.nom);
+  const n=vs.reduce((a,v)=>a+q(v),0);
+  $('#nb').textContent=`${vs.length} vin${vs.length>1?'s':''} · ${n} bouteille${n>1?'s':''}`;
+  $('#liste').innerHTML=vs.length?vs.map(ligne).join(''):S.vins.length?vide('Aucun vin ne correspond.'):vide("Votre cave est vide. Ajoutez votre premier vin avec l'onglet Ajouter.");
+}
+function renderHist(){$('#hist').innerHTML=S.mvts.length?`<ul class="hist">${S.mvts.map(mvtLi).join('')}</ul>`:vide("Aucun mouvement pour l'instant.")}
+function renderReglages(){$('#cle-ok').hidden=!TOKEN;$('#cle-form').hidden=!!TOKEN}
+function render(){renderAccueil();renderListe();renderHist();renderReglages();if(S.fiche&&!S.ouvre)renderFiche()}
+
+function ouvrirFiche(id,ouvre){S.fiche=id;S.ouvre=!!ouvre;S.note=0;S.conf=false;renderFiche();$('#ov').classList.add('on');setTimeout(()=>{const c=$('#comm')||$('#sheetBody .x');c&&c.focus()},50)}
+function fermer(){S.fiche=null;S.ouvre=false;$('#ov').classList.remove('on')}
+function renderFiche(){
+  const v=byId(S.fiche);if(!v){fermer();return}
+  const st=statut(v),notes=(v.notes||[]).slice().reverse(),hist=S.mvts.filter(m=>m.vinId===v.id).slice(0,8);
+  const info=[['Domaine',v.domaine],['Appellation',v.appellation],['Région',v.region],['Millésime',v.millesime],['Emplacement',v.emplacement],['À boire',garde(v)]].filter(x=>x[1]);
+  const etoiles=n=>{n=Math.min(5,Math.max(0,+n||0));return `<span class="stars" aria-label="${n} sur 5">${'★'.repeat(n)}<span class="off">${'★'.repeat(5-n)}</span></span>`};
+  $('#sheetBody').innerHTML=`
+  <div class="shead"><i class="dot" style="background:${col(v)[1]}"></i><div><h2>${esc(titre(v))}</h2><p class="mute">${col(v)[0]}${st?' · '+esc(st.l):''}</p></div><button class="x" data-f="fermer" aria-label="Fermer">×</button></div>
+  <p class="stock"><b>${q(v)}</b>bouteille${q(v)>1?'s':''} en cave</p>
+  ${S.ouvre?`<div class="ouvre"><p><b>Santé !</b> Une note pour vous en souvenir ? (facultatif)</p><div class="stars-in" role="group" aria-label="Note sur 5">${[1,2,3,4,5].map(i=>`<button data-f="note" data-n="${i}" aria-label="${i} sur 5">★</button>`).join('')}</div><textarea id="comm" rows="2" placeholder="Bouche ample, finale sur la cerise…"></textarea><div class="acts"><button class="btn" data-f="valide">Valider l'ouverture</button><button class="btn ghost" data-f="annule">Annuler</button></div></div>`
+  :`<div class="acts"><button class="btn" data-f="ouvre" ${q(v)?'':'disabled'}>J'en ouvre une</button><button class="btn ghost" data-f="plus">+1 bouteille</button></div>`}
+  ${info.length?`<dl>${info.map(([k,x])=>`<dt>${k}</dt><dd>${esc(x)}</dd>`).join('')}</dl>`:''}
+  ${notes.length?`<h3>Dégustations</h3><ul class="notes">${notes.map(n=>`<li>${etoiles(n.note)} <small class="mute">${dte(n.date)}</small>${n.comm?`<p>${esc(n.comm)}</p>`:''}</li>`).join('')}</ul>`:''}
+  ${hist.length?`<h3>Mouvements</h3><ul class="hist">${hist.map(mvtLi).join('')}</ul>`:''}
+  <div class="acts" style="margin-top:24px"><button class="btn ghost" data-f="modif">Modifier</button>${S.conf?`<button class="btn danger" data-f="supprOk">Confirmer la suppression</button><button class="lien" data-f="supprNon">Annuler</button>`:`<button class="lien" data-f="suppr">Supprimer ce vin</button>`}</div>`;
+}
+
+function remplir(){
+  const v=S.edit?byId(S.edit):null,f=$('#f');f.reset();
+  $('#ftitre').textContent=v?'Modifier le vin':'Ajouter un vin';$('#fok').textContent=v?'Enregistrer':'Ajouter à la cave';
+  if(v){for(const k of CHAMPS)f.elements[k].value=v[k]??'';f.elements.couleur.value=COUL[v.couleur]?v.couleur:'rouge'}
+  else{f.elements.qte.value=1;f.elements.couleur.value='rouge'}
+}
+
+/* ---------- Événements ---------- */
+$('#f').addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,d={};
+  for(const k of CHAMPS)d[k]=f.elements[k].value.trim();
+  for(const k of NUM)d[k]=d[k]===''||isNaN(Number(d[k].replace(',','.')))?null:Number(d[k].replace(',','.'));
+  d.couleur=f.elements.couleur.value||'rouge';
+  if(!d.nom){toast('Indiquez le nom du vin');f.elements.nom.focus();return}
+  d.qte=Math.max(0,Math.round(d.qte||0));
+  if(d.gardeDe&&d.gardeA&&d.gardeA<d.gardeDe){toast('La fin de garde doit suivre le début');return}
+  const old=S.edit?byId(S.edit):null;
+  const v={notes:[],...(old||{}),...d,id:old?old.id:uid(),cree:old&&old.cree||Date.now()};
+  const delta=v.qte-(old?q(old):0);
+  const m=delta?nv(v,delta>0?'entree':'sortie',Math.abs(delta),old?{ajust:true}:{}):null;
+  commit(D=>{const x=trouve(D,v.id);if(x)Object.assign(x,d);else D.vins.push({...v});if(m)D.mvts.unshift(m)},(old?'Modification : ':'Ajout : ')+titre(v));
+  toast(old?'Modifications enregistrées':'Vin ajouté à la cave');
+  S.edit=null;go('cave');ouvrirFiche(v.id);
+});
+$('#fannule').onclick=()=>{S.edit=null;go('cave')};
+
+document.addEventListener('click',e=>{
+  const row=e.target.closest('.vin');if(!row)return;
+  const v=byId(row.dataset.id);if(!v)return;
+  const b=e.target.closest('[data-a]');
+  if(b){if(b.dataset.a==='plus')plus(v);else ouvrirFiche(v.id,true);return}
+  ouvrirFiche(v.id);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&S.fiche)fermer();
+  if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('vin'))ouvrirFiche(e.target.dataset.id);
+});
+$('#ov').addEventListener('click',e=>{
+  if(e.target.id==='ov'){fermer();return}
+  const b=e.target.closest('[data-f]');if(!b)return;
+  const v=byId(S.fiche),f=b.dataset.f;if(!v){fermer();return}
+  if(f==='fermer')fermer();
+  else if(f==='ouvre'){S.ouvre=true;S.note=0;renderFiche();const c=$('#comm');c&&c.focus()}
+  else if(f==='annule'){S.ouvre=false;renderFiche()}
+  else if(f==='note'){S.note=+b.dataset.n;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.n<=S.note))}
+  else if(f==='valide'){const c=$('#comm').value.trim();S.ouvre=false;boire(v,S.note,c);renderFiche()}
+  else if(f==='plus')plus(v);
+  else if(f==='modif'){S.edit=v.id;fermer();go('ajouter')}
+  else if(f==='suppr'){S.conf=true;renderFiche()}
+  else if(f==='supprNon'){S.conf=false;renderFiche()}
+  else if(f==='supprOk'){fermer();commit(d=>{d.vins=d.vins.filter(y=>y.id!==v.id)},'Suppression : '+titre(v));toast('Vin supprimé')}
+});
+
+$('#q').addEventListener('input',e=>{S.q=e.target.value;renderListe()});
+$('#tri').addEventListener('change',e=>{S.tri=e.target.value;renderListe()});
+$('#epuises').addEventListener('change',e=>{S.epuises=e.target.checked;renderListe()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.filtre=b.dataset.c;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderListe()});
+
+/* Réglages : clé d'accès, sauvegarde */
+$('#fcle').addEventListener('submit',async e=>{
+  e.preventDefault();const val=$('#cle').value.trim();if(!val){toast("Collez la clé d'accès");return}
+  const btn=$('#fcle .btn');btn.disabled=true;btn.textContent='Vérification…';
+  try{
+    const r=await fetch(REPO_API,{headers:{Authorization:'Bearer '+val,Accept:'application/vnd.github+json'},cache:'no-store'});
+    if(r.ok){TOKEN=val;ls.set('macave.token',val);$('#cle').value='';toast('Appareil connecté à votre cave');S.charge=true;go('accueil');recharger()}
+    else if(r.status===401)toast('Cette clé est refusée par GitHub : vérifiez-la ou créez-en une nouvelle.');
+    else toast("Le dépôt ma-cave-donnees n'est pas accessible avec cette clé : vérifiez l'étape 3.");
+  }catch(err){toast('Pas de connexion internet.')}
+  btn.disabled=false;btn.textContent='Connecter cet appareil';
+});
+$('#oublier').onclick=()=>{TOKEN='';ls.del('macave.token');ls.del('macave.cache');S.vins=[];S.mvts=[];etat('Non connecté');render();toast('Cet appareil est déconnecté')};
+$('#exp').onclick=()=>{
+  const blob=new Blob([JSON.stringify({version:1,maj:Date.now(),vins:S.vins,mvts:S.mvts},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ma-cave-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+};
+$('#imp').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=propre(JSON.parse(await f.text()));S.imp=d;
+    $('#imptxt').textContent=`Ce fichier contient ${d.vins.length} vin${d.vins.length>1?'s':''}. Il remplacera toute la cave actuelle (${S.vins.length} vin${S.vins.length>1?'s':''}).`;$('#impconf').hidden=false}
+  catch(err){toast("Ce fichier n'est pas une sauvegarde de Ma Cave.")}
+});
+$('#impno').onclick=()=>{S.imp=null;$('#impconf').hidden=true};
+$('#impok').onclick=()=>{const d=S.imp;if(!d)return;S.imp=null;$('#impconf').hidden=true;commit(D=>{D.vins=d.vins.map(v=>({...v}));D.mvts=d.mvts.slice()},"Import d'une sauvegarde");toast('Sauvegarde importée')};
+
+/* ---------- Démarrage ---------- */
+window.addEventListener('hashchange',route);
+try{const c=JSON.parse(ls.get('macave.cache')||'null');if(c&&TOKEN){const d=propre(c);S.vins=d.vins;S.mvts=d.mvts}}catch(e){}
+if(!TOKEN){S.charge=false;etat('Non connecté');if(!location.hash)location.hash='reglages'}
+else{if(S.vins.length)S.charge=false;etat('Connexion…')}
+route();
+recharger();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')recharger()});
+setInterval(()=>{if(document.visibilityState==='visible')recharger()},60000);
+}
+</script>
+</body></html>
