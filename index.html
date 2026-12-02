@@ -223,17 +223,18 @@ dl{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:8px 14px
 
 <section id="v-reglages" class="wrap" hidden>
   <h2>Réglages</h2>
-  <div id="cle-ok" class="note" hidden><p>Cet appareil est relié à votre cave : vos vins sont enregistrés et partagés avec vos autres appareils.</p><button class="lien" id="oublier" type="button">Déconnecter cet appareil</button></div>
+  <div id="cle-ok" class="note" hidden><p>Cet appareil est relié à la cave du compte GitHub <b id="compte"></b> : les vins sont enregistrés et partagés avec les autres appareils reliés à ce compte.</p><button class="lien" id="oublier" type="button">Déconnecter cet appareil</button></div>
   <div id="cle-form">
-    <p class="intro">Pour enregistrer vos vins et les retrouver sur l'iPhone, l'iPad et l'ordinateur, Ma Cave a besoin d'une <b>clé d'accès GitHub</b>. Vous la créez une seule fois, puis vous la collez ici sur chaque appareil.</p>
+    <p class="intro">Ma Cave enregistre vos vins sur <b>votre propre compte GitHub</b> (gratuit), pour les retrouver sur le téléphone, la tablette et l'ordinateur. Chacun garde sa cave pour lui. La préparation se fait une seule fois ; ensuite, il suffit de coller la clé sur chaque appareil.</p>
     <ol class="etapes">
-      <li>Ouvrez <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">la page de création de clé</a> sur GitHub, connecté à votre compte.</li>
+      <li>Sur GitHub, créez un dépôt <a href="https://github.com/new?name=ma-cave-donnees&amp;visibility=private" target="_blank" rel="noopener">privé nommé <b>ma-cave-donnees</b></a> : choisissez <i>Private</i>, puis <i>Create repository</i>. Déjà fait ? Passez à l'étape 2.</li>
+      <li>Ouvrez <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">la page de création de clé</a> sur GitHub.</li>
       <li><b>Token name</b> : Ma Cave. <b>Expiration</b> : la durée la plus longue proposée.</li>
       <li><b>Repository access</b> : choisissez <i>Only select repositories</i>, puis <b>ma-cave-donnees</b>.</li>
       <li><b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b> : <i>Read and write</i>.</li>
       <li>Cliquez sur <b>Generate token</b>, copiez la clé (elle commence par <code>github_pat_</code>) et gardez-la dans vos notes pour vos autres appareils.</li>
     </ol>
-    <form id="fcle" novalidate><label for="cle">Clé d'accès</label><input id="cle" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"><div class="acts"><button class="btn" type="submit">Connecter cet appareil</button></div></form>
+    <form id="fcle" novalidate><label for="owner">Votre nom d'utilisateur GitHub</label><input id="owner" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ex. : gilbertprvt" style="margin-bottom:14px"><label for="cle">Clé d'accès</label><input id="cle" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"><div class="acts"><button class="btn" type="submit">Connecter cet appareil</button></div></form>
   </div>
   <h3>Mon casier</h3>
   <p class="intro">Décrivez votre casier tel qu'il est chez vous : chaque colonne a un nom, un nombre de rangées et un nombre de cases par rangée.</p>
@@ -255,9 +256,9 @@ dl{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:8px 14px
 
 <script>
 {
-const GH={owner:'gilbertprvt',repo:'ma-cave-donnees',path:'cave.json'};
-const REPO_API=`https://api.github.com/repos/${GH.owner}/${GH.repo}`;
-const API=REPO_API+'/contents/'+GH.path;
+const DEPOT='ma-cave-donnees',FICHIER='cave.json';
+const repoApi=o=>`https://api.github.com/repos/${encodeURIComponent(o)}/${DEPOT}`;
+const api=()=>repoApi(OWNER)+'/contents/'+FICHIER;
 const Y=new Date().getFullYear();
 const COUL={rouge:['Rouge','#b5254f'],blanc:['Blanc','#e8d67c'],rose:['Rosé','#f2a5b8'],bulles:['Effervescent','#dbe8ec'],doux:['Liquoreux','#d8962c']};
 const CASIER0={colonnes:[{id:'A',nom:'A',rangees:11,cases:5},{id:'B',nom:'B',rangees:11,cases:5}],haut:true};
@@ -269,7 +270,7 @@ const S={vins:[],mvts:[],casier:clone(CASIER0),filtre:'tous',q:'',tri:'nom',epui
   recherche:'',slot:null,choix:null,sel:new Set(),preSlot:null,casEdit:null,casConf:false};
 const $=s=>document.querySelector(s);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-let TOKEN=ls.get('macave.token')||'',busy=0,chain=Promise.resolve();
+let TOKEN=ls.get('macave.token')||'',OWNER=ls.get('macave.owner')||(TOKEN?'gilbertprvt':''),busy=0,chain=Promise.resolve();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dte=t=>new Date(+t||0).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -342,7 +343,7 @@ const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,''))
 const hdr=()=>({Authorization:'Bearer '+TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
 const propre=d=>({vins:Array.isArray(d&&d.vins)?d.vins.filter(v=>v&&typeof v==='object'&&v.id):[],mvts:Array.isArray(d&&d.mvts)?d.mvts.filter(m=>m&&typeof m==='object'):[],casier:valideCasier(d&&d.casier)});
 async function lire(){
-  const r=await fetch(API,{headers:hdr(),cache:'no-store'});
+  const r=await fetch(api(),{headers:hdr(),cache:'no-store'});
   if(r.status===404)return{data:propre({}),sha:null};
   if(!r.ok)throw{status:r.status};
   const j=await r.json();let d={};
@@ -353,7 +354,7 @@ function ecrire(data,sha,msg){
   data.mvts.sort((a,b)=>(b.date||0)-(a.date||0));
   const body={message:msg,content:b64e(JSON.stringify({version:2,maj:Date.now(),casier:data.casier,vins:data.vins,mvts:data.mvts.slice(0,500)},null,1))};
   if(sha)body.sha=sha;
-  return fetch(API,{method:'PUT',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify(body)});
+  return fetch(api(),{method:'PUT',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify(body)});
 }
 function appliquer(data){
   S.vins=data.vins;S.mvts=data.mvts.slice().sort((a,b)=>(b.date||0)-(a.date||0));S.casier=data.casier;S.charge=false;
@@ -363,7 +364,7 @@ function erreur(e){
   const s=e&&e.status;
   if(s===401){etat('Clé refusée');toast("La clé d'accès est refusée : reconnectez cet appareil dans Réglages.")}
   else if(s===403){etat('Accès refusé');toast("La clé ne permet pas d'écrire : vérifiez la permission Contents « Read and write ».")}
-  else if(s===404){etat('Dépôt introuvable');toast('Le dépôt ma-cave-donnees est introuvable avec cette clé.')}
+  else if(s===404){etat('Dépôt introuvable');toast(`Le dépôt ${OWNER}/${DEPOT} est introuvable avec cette clé.`)}
   else{etat('Hors ligne');toast("Pas de connexion : la dernière modification n'a pas été enregistrée.")}
 }
 async function recharger(){
@@ -461,7 +462,7 @@ function renderListe(){
   $('#liste').innerHTML=vs.length?vs.map(ligne).join(''):S.vins.length?vide('Aucun vin ne correspond.'):vide("Votre cave est vide. Ajoutez votre premier vin avec l'onglet Ajouter.");
 }
 function renderHist(){$('#hist').innerHTML=S.mvts.length?`<ul class="hist">${S.mvts.map(mvtLi).join('')}</ul>`:vide("Aucun mouvement pour l'instant.")}
-function renderReglages(){$('#cle-ok').hidden=!TOKEN;$('#cle-form').hidden=!!TOKEN}
+function renderReglages(){$('#cle-ok').hidden=!TOKEN;$('#cle-form').hidden=!!TOKEN;$('#compte').textContent=OWNER}
 function render(){renderAccueil();renderListe();renderHist();renderReglages();if(S.fiche&&!S.ouvre)renderFiche()}
 
 /* ---------- Fiche d'un vin ---------- */
@@ -603,17 +604,21 @@ $('#savecas').onclick=()=>{
 
 /* Réglages : clé d'accès, sauvegarde */
 $('#fcle').addEventListener('submit',async e=>{
-  e.preventDefault();const val=$('#cle').value.trim();if(!val){toast("Collez la clé d'accès");return}
+  e.preventDefault();const val=$('#cle').value.trim();let own=$('#owner').value.trim().replace(/^@/,'');
+  if(!val){toast("Collez la clé d'accès");return}
   const btn=$('#fcle .btn');btn.disabled=true;btn.textContent='Vérification…';
+  const h={Authorization:'Bearer '+val,Accept:'application/vnd.github+json'};
   try{
-    const r=await fetch(REPO_API,{headers:{Authorization:'Bearer '+val,Accept:'application/vnd.github+json'},cache:'no-store'});
-    if(r.ok){TOKEN=val;ls.set('macave.token',val);$('#cle').value='';toast('Appareil connecté à votre cave');S.charge=true;go('accueil');recharger()}
+    if(!own){const u=await fetch('https://api.github.com/user',{headers:h,cache:'no-store'});if(u.ok){const j=await u.json();own=j&&j.login||''}else if(u.status===401){toast('Cette clé est refusée par GitHub : vérifiez-la ou créez-en une nouvelle.');throw 0}}
+    if(!own||!/^[A-Za-z0-9-]{1,39}$/.test(own)){toast("Indiquez votre nom d'utilisateur GitHub.");$('#owner').focus();throw 0}
+    const r=await fetch(repoApi(own),{headers:h,cache:'no-store'});
+    if(r.ok){TOKEN=val;OWNER=own;ls.set('macave.token',val);ls.set('macave.owner',own);$('#cle').value='';toast('Appareil connecté à la cave de '+own);S.vins=[];S.mvts=[];S.charge=true;go('accueil');recharger()}
     else if(r.status===401)toast('Cette clé est refusée par GitHub : vérifiez-la ou créez-en une nouvelle.');
-    else toast("Le dépôt ma-cave-donnees n'est pas accessible avec cette clé : vérifiez l'étape 3.");
-  }catch(err){toast('Pas de connexion internet.')}
+    else toast(`Le dépôt ${own}/${DEPOT} est introuvable avec cette clé : vérifiez le nom du compte, l'étape 1 et l'étape 4.`);
+  }catch(err){if(err!==0)toast('Pas de connexion internet.')}
   btn.disabled=false;btn.textContent='Connecter cet appareil';
 });
-$('#oublier').onclick=()=>{TOKEN='';ls.del('macave.token');ls.del('macave.cache');S.vins=[];S.mvts=[];etat('Non connecté');render();toast('Cet appareil est déconnecté')};
+$('#oublier').onclick=()=>{TOKEN='';OWNER='';ls.del('macave.token');ls.del('macave.owner');ls.del('macave.cache');S.vins=[];S.mvts=[];etat('Non connecté');render();toast('Cet appareil est déconnecté')};
 $('#exp').onclick=()=>{
   const blob=new Blob([JSON.stringify({version:2,maj:Date.now(),casier:S.casier,vins:S.vins,mvts:S.mvts},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ma-cave-'+new Date().toISOString().slice(0,10)+'.json';
