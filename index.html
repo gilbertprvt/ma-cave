@@ -35,7 +35,7 @@ nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;st
 @media(max-width:700px){nav{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;background:var(--wine);justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -4px 18px rgba(0,0,0,.18)}nav a{flex-direction:column;gap:2px;font-size:12px;padding:6px 10px}.sync{margin-left:auto}}
 @media(min-width:701px){body{padding-bottom:0}}
 .hero{background:var(--wine);color:#fff;padding:12px max(5vw,16px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
-.rack{width:100%;max-width:420px;justify-self:end}.rack svg{display:block;width:100%;height:auto}
+.rack{width:100%;max-width:470px;justify-self:end}.slot{cursor:pointer}.slot:hover circle:first-child{stroke:#fff;stroke-width:2}.rack svg{display:block;width:100%;height:auto}
 .kick{margin:0 0 4px;opacity:.8}
 .big{font-family:Fraunces,Georgia,serif;font-size:clamp(64px,11vw,104px);line-height:1;font-weight:600}.bigl{font-size:22px;margin-left:6px}
 .sub{margin:8px 0 14px;opacity:.9}
@@ -112,6 +112,18 @@ dl{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:8px 14px
 .stars{color:#d6a21e;letter-spacing:1px}.stars .off{color:var(--line)}
 .intro{max-width:640px}.etapes{padding-left:1.4em;max-width:640px}.etapes li{margin:8px 0}.wrap a:not(.btn){color:var(--acc)}code{font-size:14px;background:var(--soft);padding:1px 5px;border-radius:5px}
 @media(max-width:700px){nav a{padding:6px 4px;font-size:11px}}
+.trouve{margin:0 0 20px;max-width:420px}.trouve input{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.35);color:#fff}.trouve input::placeholder{color:rgba(255,255,255,.7)}
+.trouveRes{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin-top:8px;font-size:14px;opacity:.9;min-height:1.5em}
+.res{background:none;border:0;color:#fff;text-align:left;padding:6px 0;min-height:36px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.pick{color:var(--mute);max-width:540px}.pick svg{display:block;width:100%;height:auto}
+.lbl{font-size:14px;font-weight:500;margin:0 0 4px}label.btn{font-size:16px;margin:0}
+.chips2{display:flex;flex-wrap:wrap;gap:8px}
+.range p{margin:6px 0}.pos{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--soft);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}.pos.ici{background:var(--acc);color:var(--onacc)}
+.arange{color:var(--mute)}.arange .lien{color:var(--acc);padding:0}
+.colrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) auto;gap:10px;align-items:end;margin-bottom:12px;max-width:640px}
+.check{display:flex;align-items:center;gap:10px;font-weight:400;font-size:16px;margin:8px 0;cursor:pointer;min-height:44px}.check input{width:22px;height:22px;min-height:0}
+.warn{background:light-dark(#fff0d4,#3f2c0c);color:light-dark(#8a5a00,#ffd27a);padding:12px 14px;border-radius:12px;max-width:640px}
+@media(max-width:520px){.colrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}.colrow>div:first-child{grid-column:1/-1}}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:20;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(min-width:701px){.toast{bottom:28px}}
@@ -137,6 +149,7 @@ dl{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:8px 14px
       <div><span class="big" id="tot">0</span><span class="bigl" id="totl">bouteille</span></div>
       <p class="sub" id="refs">0 référence</p>
       <ul id="legende" class="legende"></ul>
+      <div class="trouve"><input id="trouve" type="search" placeholder="Trouver une bouteille…" aria-label="Trouver une bouteille dans le casier" autocomplete="off"><div id="trouveRes" class="trouveRes"></div></div>
       <a class="btn clair" href="#ajouter">Ajouter un vin</a>
     </div>
   </div>
@@ -185,13 +198,14 @@ dl{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:8px 14px
       <div><label for="qte">Bouteilles <span class="req">*</span></label><input id="qte" name="qte" type="number" inputmode="numeric" min="0" step="1"></div>
       <div><label for="millesime">Millésime</label><input id="millesime" name="millesime" type="number" inputmode="numeric" min="1900" max="2100" placeholder="2019"></div>
     </div>
+    <div><p class="lbl">Rangement dans le casier</p><p class="aide" id="pickTxt" style="margin:0 0 10px"></p><div id="pick" class="pick"></div></div>
     <div class="g2">
       <div><label for="domaine">Domaine / producteur</label><input id="domaine" name="domaine"></div>
       <div><label for="appellation">Appellation</label><input id="appellation" name="appellation" placeholder="Pauillac"></div>
     </div>
     <div class="g2">
       <div><label for="region">Région</label><input id="region" name="region" list="regs"></div>
-      <div><label for="emplacement">Emplacement</label><input id="emplacement" name="emplacement" placeholder="Casier B · rangée 3"></div>
+      <div><label for="emplacement">Autre emplacement (hors casier)</label><input id="emplacement" name="emplacement" placeholder="Ex. : carton au garage"></div>
     </div>
     <div><div class="g2">
       <div><label for="gardeDe">À boire à partir de</label><input id="gardeDe" name="gardeDe" type="number" inputmode="numeric" placeholder="2026"></div>
@@ -221,6 +235,14 @@ dl{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:8px 14px
     </ol>
     <form id="fcle" novalidate><label for="cle">Clé d'accès</label><input id="cle" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"><div class="acts"><button class="btn" type="submit">Connecter cet appareil</button></div></form>
   </div>
+  <h3>Mon casier</h3>
+  <p class="intro">Décrivez votre casier tel qu'il est chez vous : chaque colonne a un nom, un nombre de rangées et un nombre de cases par rangée.</p>
+  <div id="cols"></div>
+  <div class="acts"><button class="btn ghost" id="addcol" type="button">Ajouter une colonne</button></div>
+  <label class="check"><input type="checkbox" id="haut"> La rangée 1 est en haut du casier</label>
+  <p class="aide" id="casTot"></p>
+  <p class="warn" id="casWarn" hidden></p>
+  <div class="acts"><button class="btn" id="savecas" type="button">Enregistrer le casier</button></div>
   <h3>Sauvegarde</h3>
   <p class="intro">Téléchargez une copie de votre cave, ou remplacez la cave par une copie enregistrée.</p>
   <div class="acts"><button class="btn ghost" id="exp" type="button">Exporter la cave</button><label class="btn ghost" for="imp">Importer une sauvegarde</label><input type="file" id="imp" accept="application/json,.json" hidden></div>
@@ -238,10 +260,13 @@ const REPO_API=`https://api.github.com/repos/${GH.owner}/${GH.repo}`;
 const API=REPO_API+'/contents/'+GH.path;
 const Y=new Date().getFullYear();
 const COUL={rouge:['Rouge','#b5254f'],blanc:['Blanc','#e8d67c'],rose:['Rosé','#f2a5b8'],bulles:['Effervescent','#dbe8ec'],doux:['Liquoreux','#d8962c']};
+const CASIER0={colonnes:[{id:'A',nom:'A',rangees:11,cases:5},{id:'B',nom:'B',rangees:11,cases:5}],haut:true};
 const CHAMPS=['nom','qte','domaine','appellation','region','millesime','emplacement','gardeDe','gardeA'];
 const NUM=['qte','millesime','gardeDe','gardeA'];
 const VUES=['accueil','cave','ajouter','historique','reglages'];
-const S={vins:[],mvts:[],filtre:'tous',q:'',tri:'nom',epuises:false,edit:null,fiche:null,ouvre:false,note:0,conf:false,charge:true,imp:null};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const S={vins:[],mvts:[],casier:clone(CASIER0),filtre:'tous',q:'',tri:'nom',epuises:false,edit:null,fiche:null,ouvre:false,note:0,conf:false,charge:true,imp:null,
+  recherche:'',slot:null,choix:null,sel:new Set(),preSlot:null,casEdit:null,casConf:false};
 const $=s=>document.querySelector(s);
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 let TOKEN=ls.get('macave.token')||'',busy=0,chain=Promise.resolve();
@@ -254,6 +279,7 @@ const titre=v=>(v.nom||'Sans nom')+(v.millesime?' '+v.millesime:'');
 const sous=v=>[v.domaine,v.appellation||v.region].filter(Boolean).join(' · ');
 const byId=id=>S.vins.find(v=>v.id===id);
 const garde=v=>v.gardeDe&&v.gardeA?v.gardeDe+' – '+v.gardeA:v.gardeA?"jusqu'en "+v.gardeA:v.gardeDe?'à partir de '+v.gardeDe:'';
+const pl=n=>n>1?'s':'';
 function statut(v){
   const a=+v.gardeA||0,d=+v.gardeDe||0;
   if(!a&&!d)return null;
@@ -262,17 +288,62 @@ function statut(v){
   if(!d||Y>=d)return{k:'pret',l:'Prêt à boire'};
   return{k:'garde',l:'Prêt dès '+d};
 }
-function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2800)}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3000)}
 function etat(txt,ok){const s=$('#sync');s.textContent=txt;s.classList.toggle('ok',!!ok)}
+
+/* ---------- Casier : cases repérées par « colonne:rangée:case » ---------- */
+function valideCasier(c){
+  const cols=(c&&Array.isArray(c.colonnes)?c.colonnes:[]).filter(x=>x&&x.id).map(x=>({id:String(x.id),nom:String(x.nom||x.id).slice(0,12),rangees:Math.min(40,Math.max(1,Math.round(+x.rangees)||1)),cases:Math.min(20,Math.max(1,Math.round(+x.cases)||1))}));
+  return cols.length?{colonnes:cols,haut:!(c&&c.haut===false)}:clone(CASIER0);
+}
+function caseDe(id,cas){
+  const [c,r,p]=String(id).split(':'),k=(cas||S.casier).colonnes.find(x=>x.id===c);
+  return k&&+r>=1&&+r<=k.rangees&&+p>=1&&+p<=k.cases?{col:k,r:+r,p:+p}:null;
+}
+const court=id=>{const s=caseDe(id);return s?`${s.col.nom}${s.r}-${s.p}`:''};
+const long=id=>{const s=caseDe(id);return s?`colonne ${s.col.nom}, rangée ${s.r}, case ${s.p}`:''};
+const places=v=>(Array.isArray(v.places)?v.places:[]).filter(p=>caseDe(p)).slice(0,q(v));
+function occupation(){const m={};for(const v of S.vins)for(const p of places(v))if(!m[p])m[p]=v;return m}
+const resume=v=>{const p=places(v);return p.length?p.slice(0,3).map(court).join(', ')+(p.length>3?' +'+(p.length-3):''):(v.emplacement||'')};
+
+function dessinCasier(o){
+  const G=34,R=13,LW=24,TOP=42,GAP=20,cas=S.casier,home=o.mode==='home';
+  const txt=home?'rgba(255,255,255,.85)':'currentColor';
+  let x0=0,s='',maxR=0;
+  for(const k of cas.colonnes){
+    maxR=Math.max(maxR,k.rangees);
+    s+=`<text x="${x0+LW+k.cases*G/2}" y="15" text-anchor="middle" font-size="17" font-weight="600" fill="${txt}">${esc(k.nom)}</text>`;
+    for(let p=1;p<=k.cases;p++)s+=`<text x="${x0+LW+(p-.5)*G}" y="34" text-anchor="middle" font-size="11" fill="${txt}" opacity=".7">${p}</text>`;
+    for(let r=1;r<=k.rangees;r++){
+      const y=TOP+((cas.haut?r-1:k.rangees-r)+.5)*G;
+      s+=`<text x="${x0+LW-7}" y="${y+4}" text-anchor="end" font-size="11" fill="${txt}" opacity=".7">${r}</text>`;
+      for(let p=1;p<=k.cases;p++){
+        const id=k.id+':'+r+':'+p,cx=x0+LW+(p-.5)*G,v=o.occ[id];let c='';
+        if(o.mode==='pick'){
+          if(o.sel.has(id))c=`<circle cx="${cx}" cy="${y}" r="${R}" fill="${o.couleur}" stroke="var(--ink)" stroke-width="3"/>`;
+          else if(v&&v.id!==o.vinId)c=`<circle cx="${cx}" cy="${y}" r="${R}" fill="${col(v)[1]}" opacity=".3"/>`;
+          else c=`<circle cx="${cx}" cy="${y}" r="${R}" fill="transparent" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="3 3"/>`;
+        }else if(v){
+          const vis=!o.cible||o.cible.has(id);
+          c=`<g opacity="${vis?1:.2}"><circle cx="${cx}" cy="${y}" r="${R}" fill="${col(v)[1]}"${o.cible&&vis?' stroke="#fff" stroke-width="3.5"':''}/><circle cx="${cx}" cy="${y}" r="${R-5}" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="3"/><circle cx="${cx-5}" cy="${y-5}" r="3" fill="rgba(255,255,255,.55)"/></g>`;
+        }else c=`<circle cx="${cx}" cy="${y}" r="${R}" fill="rgba(0,0,0,.25)" stroke="rgba(255,255,255,.13)"/>`;
+        s+=`<g data-s="${id}" class="slot"><title>${esc(long(id)+(v?' : '+titre(v):' : libre'))}</title>${c}</g>`;
+      }
+    }
+    x0+=LW+k.cases*G+GAP;
+  }
+  const W=x0-GAP,H=TOP+maxR*G;
+  return `<svg viewBox="-4 -4 ${W+8} ${H+8}" role="img" aria-label="Casier">${home?`<rect x="-4" y="-4" width="${W+8}" height="${H+8}" rx="14" fill="rgba(0,0,0,.18)"/>`:''}${s}</svg>`;
+}
 
 /* ---------- Stockage : un fichier cave.json dans le dépôt privé GitHub ---------- */
 const b64e=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(r)};
 const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
 const hdr=()=>({Authorization:'Bearer '+TOKEN,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
-const propre=d=>({vins:Array.isArray(d&&d.vins)?d.vins.filter(v=>v&&typeof v==='object'&&v.id):[],mvts:Array.isArray(d&&d.mvts)?d.mvts.filter(m=>m&&typeof m==='object'):[]});
+const propre=d=>({vins:Array.isArray(d&&d.vins)?d.vins.filter(v=>v&&typeof v==='object'&&v.id):[],mvts:Array.isArray(d&&d.mvts)?d.mvts.filter(m=>m&&typeof m==='object'):[],casier:valideCasier(d&&d.casier)});
 async function lire(){
   const r=await fetch(API,{headers:hdr(),cache:'no-store'});
-  if(r.status===404)return{data:{vins:[],mvts:[]},sha:null};
+  if(r.status===404)return{data:propre({}),sha:null};
   if(!r.ok)throw{status:r.status};
   const j=await r.json();let d={};
   try{d=JSON.parse(b64d(j.content||''))}catch(e){}
@@ -280,13 +351,13 @@ async function lire(){
 }
 function ecrire(data,sha,msg){
   data.mvts.sort((a,b)=>(b.date||0)-(a.date||0));
-  const body={message:msg,content:b64e(JSON.stringify({version:1,maj:Date.now(),vins:data.vins,mvts:data.mvts.slice(0,500)},null,1))};
+  const body={message:msg,content:b64e(JSON.stringify({version:2,maj:Date.now(),casier:data.casier,vins:data.vins,mvts:data.mvts.slice(0,500)},null,1))};
   if(sha)body.sha=sha;
   return fetch(API,{method:'PUT',headers:{...hdr(),'Content-Type':'application/json'},body:JSON.stringify(body)});
 }
 function appliquer(data){
-  S.vins=data.vins;S.mvts=data.mvts.slice().sort((a,b)=>(b.date||0)-(a.date||0));S.charge=false;
-  ls.set('macave.cache',JSON.stringify({vins:S.vins,mvts:S.mvts}));render();
+  S.vins=data.vins;S.mvts=data.mvts.slice().sort((a,b)=>(b.date||0)-(a.date||0));S.casier=data.casier;S.charge=false;
+  ls.set('macave.cache',JSON.stringify({vins:S.vins,mvts:S.mvts,casier:S.casier}));render();
 }
 function erreur(e){
   const s=e&&e.status;
@@ -302,8 +373,8 @@ async function recharger(){
 }
 function commit(fn,msg){
   if(!TOKEN){toast("Connectez d'abord cet appareil dans Réglages.");go('reglages');return Promise.resolve(false)}
-  const loc={vins:S.vins.map(x=>({...x})),mvts:S.mvts.slice()};fn(loc);
-  S.vins=loc.vins;S.mvts=loc.mvts.sort((a,b)=>(b.date||0)-(a.date||0));render();
+  const loc={vins:S.vins.map(x=>({...x})),mvts:S.mvts.slice(),casier:clone(S.casier)};fn(loc);
+  S.vins=loc.vins;S.mvts=loc.mvts.sort((a,b)=>(b.date||0)-(a.date||0));S.casier=loc.casier;render();
   busy++;etat('Enregistrement…');
   const p=chain.then(async()=>{
     for(let i=0;i<4;i++){
@@ -320,12 +391,16 @@ function commit(fn,msg){
 const nv=(v,type,n,extra)=>({id:uid(),date:Date.now(),vinId:v.id,nom:titre(v),type,qte:n,...extra});
 const trouve=(d,id)=>d.vins.find(y=>y.id===id);
 function plus(v){
-  const m=nv(v,'entree',1);toast('+1 '+titre(v));
+  const m=nv(v,'entree',1);toast('+1 '+titre(v)+' (à ranger)');
   return commit(d=>{const x=trouve(d,v.id);if(!x)return;x.qte=q(x)+1;d.mvts.unshift(m)},'+1 '+titre(v));
 }
-function boire(v,note,comm){
-  const t=Date.now(),m=nv(v,'sortie',1,note?{note}:{});toast('Bonne dégustation !');
-  return commit(d=>{const x=trouve(d,v.id);if(!x)return;x.qte=Math.max(0,q(x)-1);if(note||comm)x.notes=[...(x.notes||[]),{date:t,note,comm}];d.mvts.unshift(m)},'Ouverture : '+titre(v));
+function boire(v,note,comm,choix){
+  const t=Date.now(),m=nv(v,'sortie',1,{...(note?{note}:{}),...(choix&&choix!=='aucune'?{place:court(choix)}:{})});toast('Bonne dégustation !');
+  return commit(d=>{const x=trouve(d,v.id);if(!x)return;x.qte=Math.max(0,q(x)-1);
+    let p=Array.isArray(x.places)?x.places.slice():[];
+    if(choix&&choix!=='aucune')p=p.filter(y=>y!==choix);
+    x.places=p.slice(0,x.qte);
+    if(note||comm)x.notes=[...(x.notes||[]),{date:t,note,comm}];d.mvts.unshift(m)},'Ouverture : '+titre(v));
 }
 
 /* ---------- Navigation ---------- */
@@ -335,33 +410,37 @@ function route(){
   for(const v of VUES)$('#v-'+v).hidden=v!==h;
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   if(h==='ajouter')remplir();else S.edit=null;
+  S.preSlot=null;
+  if(h==='reglages'){S.casEdit=clone(S.casier);S.casConf=false;renderCasEdit()}
   render();window.scrollTo(0,0);
 }
 
 /* ---------- Affichage ---------- */
 function ligne(v){
   const st=statut(v);
-  return `<div class="vin" data-id="${esc(v.id)}" tabindex="0" role="button"><i class="dot" style="background:${col(v)[1]}"></i><div><b>${esc(titre(v))}</b><small>${esc([sous(v),v.emplacement].filter(Boolean).join(' · '))}</small>${st&&q(v)?`<span class="tag ${st.k}">${esc(st.l)}</span>`:''}</div><div class="qty"><button data-a="moins" aria-label="Ouvrir une bouteille" ${q(v)?'':'disabled'}>−</button><span>${q(v)}</span><button data-a="plus" aria-label="Ajouter une bouteille">+</button></div></div>`;
+  return `<div class="vin" data-id="${esc(v.id)}" tabindex="0" role="button"><i class="dot" style="background:${col(v)[1]}"></i><div><b>${esc(titre(v))}</b><small>${esc([sous(v),resume(v)].filter(Boolean).join(' · '))}</small>${st&&q(v)?`<span class="tag ${st.k}">${esc(st.l)}</span>`:''}</div><div class="qty"><button data-a="moins" aria-label="Ouvrir une bouteille" ${q(v)?'':'disabled'}>−</button><span>${q(v)}</span><button data-a="plus" aria-label="Ajouter une bouteille">+</button></div></div>`;
 }
 function mvtLi(m){
   const e=m.type==='entree',n=Math.min(5,Math.max(0,+m.note||0));
-  return `<li><span class="sg ${e?'in':'out'}">${e?'+':'−'}${+m.qte||0}</span><div><b>${esc(m.nom)}</b><small>${dte(m.date)} · ${m.ajust?'Ajustement du stock':e?'Entrée en cave':'Bouteille ouverte'}${n?' · '+'★'.repeat(n):''}</small></div></li>`;
+  return `<li><span class="sg ${e?'in':'out'}">${e?'+':'−'}${+m.qte||0}</span><div><b>${esc(m.nom)}</b><small>${dte(m.date)} · ${m.ajust?'Ajustement du stock':e?'Entrée en cave':'Bouteille ouverte'}${m.place?' ('+esc(m.place)+')':''}${n?' · '+'★'.repeat(n):''}</small></div></li>`;
 }
 const vide=t=>`<p class="vide">${S.charge&&TOKEN?'Chargement…':t}</p>`;
+const correspond=(v,t)=>[v.nom,v.domaine,v.appellation,v.region,v.emplacement,v.millesime,places(v).map(court).join(' ')].join(' ').toLowerCase().includes(t);
 
 function renderAccueil(){
-  const vs=S.vins,tot=vs.reduce((a,v)=>a+q(v),0),refs=vs.filter(q).length;
+  const vs=S.vins,tot=vs.reduce((a,v)=>a+q(v),0),refs=vs.filter(q).length,occ=occupation(),ranges=Object.keys(occ).length,aRanger=tot-ranges;
   $('#tot').textContent=tot;$('#totl').textContent=tot>1?'bouteilles':'bouteille';
-  $('#refs').textContent=refs+' référence'+(refs>1?'s':'');
-  const ks=Object.keys(COUL),b=[];
-  for(const k of ks)for(const v of vs)if((COUL[v.couleur]?v.couleur:'rouge')===k)for(let i=0;i<Math.min(q(v),500);i++)b.push(COUL[k][1]);
-  const n=Math.max(100,Math.ceil(b.length/10)*10),G=40,W=10*G,H=n/10*G;
-  let s=`<rect x="-10" y="-10" width="${W+20}" height="${H+20}" rx="16" fill="rgba(0,0,0,.22)"/>`;
-  for(let r=1;r<n/10;r++)s+=`<rect x="-4" y="${r*G-1.5}" width="${W+8}" height="3" fill="rgba(255,255,255,.07)"/>`;
-  for(let i=0;i<n;i++){const x=i%10*G+G/2,y=Math.floor(i/10)*G+G/2,c=b[i];
-    s+=c?`<circle cx="${x}" cy="${y}" r="16" fill="${c}"/><circle cx="${x}" cy="${y}" r="11" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="3"/><circle cx="${x-6}" cy="${y-6}" r="3.5" fill="rgba(255,255,255,.55)"/>`
-       :`<circle cx="${x}" cy="${y}" r="16" fill="rgba(0,0,0,.25)" stroke="rgba(255,255,255,.12)"/>`;}
-  $('#rack').innerHTML=`<svg viewBox="-10 -10 ${W+20} ${H+20}" role="img" aria-label="Casier : ${tot} bouteilles sur ${n} places">${s}</svg>`;
+  $('#refs').textContent=`${refs} référence${pl(refs)} · ${ranges} dans le casier`+(aRanger>0?` · ${aRanger} à ranger`:'');
+  const t=S.recherche.trim().toLowerCase();let cible=null;
+  if(t){cible=new Set();const tr=vs.filter(v=>q(v)&&correspond(v,t));for(const v of tr)for(const p of places(v))cible.add(p);
+    const res=$('#trouveRes');res.innerHTML='';
+    if(!tr.length)res.textContent='Aucune bouteille ne correspond.';
+    for(const v of tr.slice(0,5)){const b=document.createElement('button');b.type='button';b.className='res';b.dataset.id=v.id;const p=places(v);
+      b.textContent=titre(v)+' : '+(p.length?p.map(court).join(', '):'pas rangée'+(q(v)>1?'s':''));res.appendChild(b)}
+    if(tr.length>5){const s=document.createElement('span');s.textContent=`et ${tr.length-5} autre${pl(tr.length-5)}…`;res.appendChild(s)}
+  }else $('#trouveRes').textContent='Touchez une bouteille du casier pour voir sa fiche.';
+  $('#rack').innerHTML=dessinCasier({mode:'home',occ,cible});
+  const ks=Object.keys(COUL);
   $('#legende').innerHTML=ks.map(k=>{const c=vs.filter(v=>(COUL[v.couleur]?v.couleur:'rouge')===k).reduce((a,v)=>a+q(v),0);return c?`<li><i class="dot" style="background:${COUL[k][1]}"></i>${COUL[k][0]} <b>${c}</b></li>`:''}).join('');
   const rang={passe:0,urgent:1,pret:2};
   const ab=vs.filter(v=>q(v)&&statut(v)&&statut(v).k in rang).sort((a,b)=>rang[statut(a).k]-rang[statut(b).k]||(+a.gardeA||9999)-(+b.gardeA||9999)).slice(0,6);
@@ -373,44 +452,67 @@ function renderAccueil(){
 }
 function renderListe(){
   const t=S.q.trim().toLowerCase();
-  let vs=S.vins.filter(v=>(S.filtre==='tous'||v.couleur===S.filtre)&&(S.epuises||q(v))&&(!t||[v.nom,v.domaine,v.appellation,v.region,v.emplacement,v.millesime].join(' ').toLowerCase().includes(t)));
+  let vs=S.vins.filter(v=>(S.filtre==='tous'||v.couleur===S.filtre)&&(S.epuises||q(v))&&(!t||correspond(v,t)));
   const rang=v=>{const s=statut(v);return s?{passe:0,urgent:1,pret:2,garde:3}[s.k]:4};
-  const tri={nom:(a,b)=>String(a.nom).localeCompare(String(b.nom),'fr'),millesime:(a,b)=>(+a.millesime||9999)-(+b.millesime||9999),qte:(a,b)=>q(b)-q(a),garde:(a,b)=>rang(a)-rang(b)||(+a.gardeA||9999)-(+b.gardeA||9999),emplacement:(a,b)=>String(a.emplacement||'~').localeCompare(String(b.emplacement||'~'),'fr',{numeric:true})};
+  const tri={nom:(a,b)=>String(a.nom).localeCompare(String(b.nom),'fr'),millesime:(a,b)=>(+a.millesime||9999)-(+b.millesime||9999),qte:(a,b)=>q(b)-q(a),garde:(a,b)=>rang(a)-rang(b)||(+a.gardeA||9999)-(+b.gardeA||9999),emplacement:(a,b)=>String(resume(a)||'~').localeCompare(String(resume(b)||'~'),'fr',{numeric:true})};
   vs.sort(tri[S.tri]||tri.nom);
   const n=vs.reduce((a,v)=>a+q(v),0);
-  $('#nb').textContent=`${vs.length} vin${vs.length>1?'s':''} · ${n} bouteille${n>1?'s':''}`;
+  $('#nb').textContent=`${vs.length} vin${pl(vs.length)} · ${n} bouteille${pl(n)}`;
   $('#liste').innerHTML=vs.length?vs.map(ligne).join(''):S.vins.length?vide('Aucun vin ne correspond.'):vide("Votre cave est vide. Ajoutez votre premier vin avec l'onglet Ajouter.");
 }
 function renderHist(){$('#hist').innerHTML=S.mvts.length?`<ul class="hist">${S.mvts.map(mvtLi).join('')}</ul>`:vide("Aucun mouvement pour l'instant.")}
 function renderReglages(){$('#cle-ok').hidden=!TOKEN;$('#cle-form').hidden=!!TOKEN}
 function render(){renderAccueil();renderListe();renderHist();renderReglages();if(S.fiche&&!S.ouvre)renderFiche()}
 
-function ouvrirFiche(id,ouvre){S.fiche=id;S.ouvre=!!ouvre;S.note=0;S.conf=false;renderFiche();$('#ov').classList.add('on');setTimeout(()=>{const c=$('#comm')||$('#sheetBody .x');c&&c.focus()},50)}
-function fermer(){S.fiche=null;S.ouvre=false;$('#ov').classList.remove('on')}
+/* ---------- Fiche d'un vin ---------- */
+function ouvrirFiche(id,ouvre,slot){S.fiche=id;S.ouvre=!!ouvre;S.note=0;S.conf=false;S.slot=slot||null;S.choix=null;renderFiche();$('#ov').classList.add('on');setTimeout(()=>{const c=$('#comm')||$('#sheetBody .x');c&&c.focus()},50)}
+function fermer(){S.fiche=null;S.ouvre=false;S.slot=null;$('#ov').classList.remove('on')}
+function choixDefaut(v){const p=places(v);if(S.slot&&p.includes(S.slot))return S.slot;if(q(v)>p.length)return 'aucune';return p[0]||'aucune'}
 function renderFiche(){
   const v=byId(S.fiche);if(!v){fermer();return}
-  const st=statut(v),notes=(v.notes||[]).slice().reverse(),hist=S.mvts.filter(m=>m.vinId===v.id).slice(0,8);
-  const info=[['Domaine',v.domaine],['Appellation',v.appellation],['Région',v.region],['Millésime',v.millesime],['Emplacement',v.emplacement],['À boire',garde(v)]].filter(x=>x[1]);
+  const st=statut(v),notes=(v.notes||[]).slice().reverse(),hist=S.mvts.filter(m=>m.vinId===v.id).slice(0,8),p=places(v),nr=q(v)-p.length;
+  const info=[['Domaine',v.domaine],['Appellation',v.appellation],['Région',v.region],['Millésime',v.millesime],['Autre emplacement',v.emplacement],['À boire',garde(v)]].filter(x=>x[1]);
   const etoiles=n=>{n=Math.min(5,Math.max(0,+n||0));return `<span class="stars" aria-label="${n} sur 5">${'★'.repeat(n)}<span class="off">${'★'.repeat(5-n)}</span></span>`};
+  if(S.ouvre&&!S.choix)S.choix=choixDefaut(v);
+  const choix=p.length?`<p class="mute" style="margin:0 0 6px">Quelle bouteille ouvrez-vous ?</p><div class="chips2">${p.map(x=>`<button type="button" class="chip" data-f="choix" data-p="${esc(x)}" aria-pressed="${S.choix===x}">${esc(court(x))}</button>`).join('')}${nr>0?`<button type="button" class="chip" data-f="choix" data-p="aucune" aria-pressed="${S.choix==='aucune'}">Non rangée</button>`:''}</div>`:'';
   $('#sheetBody').innerHTML=`
   <div class="shead"><i class="dot" style="background:${col(v)[1]}"></i><div><h2>${esc(titre(v))}</h2><p class="mute">${col(v)[0]}${st?' · '+esc(st.l):''}</p></div><button class="x" data-f="fermer" aria-label="Fermer">×</button></div>
-  <p class="stock"><b>${q(v)}</b>bouteille${q(v)>1?'s':''} en cave</p>
-  ${S.ouvre?`<div class="ouvre"><p><b>Santé !</b> Une note pour vous en souvenir ? (facultatif)</p><div class="stars-in" role="group" aria-label="Note sur 5">${[1,2,3,4,5].map(i=>`<button data-f="note" data-n="${i}" aria-label="${i} sur 5">★</button>`).join('')}</div><textarea id="comm" rows="2" placeholder="Bouche ample, finale sur la cerise…"></textarea><div class="acts"><button class="btn" data-f="valide">Valider l'ouverture</button><button class="btn ghost" data-f="annule">Annuler</button></div></div>`
-  :`<div class="acts"><button class="btn" data-f="ouvre" ${q(v)?'':'disabled'}>J'en ouvre une</button><button class="btn ghost" data-f="plus">+1 bouteille</button></div>`}
+  <p class="stock"><b>${q(v)}</b>bouteille${pl(q(v))} en cave</p>
+  <div class="range">${p.length?`<p><span class="mute">Dans le casier :</span> ${p.map(x=>`<span class="pos${x===S.slot?' ici':''}">${esc(court(x))}</span>`).join(' ')}</p>`:''}${nr>0?`<p class="arange">${nr} bouteille${pl(nr)} pas encore rangée${pl(nr)} · <button class="lien" data-f="ranger">Ranger dans le casier</button></p>`:''}</div>
+  ${S.ouvre?`<div class="ouvre">${choix}<p style="margin-top:12px"><b>Santé !</b> Une note pour vous en souvenir ? (facultatif)</p><div class="stars-in" role="group" aria-label="Note sur 5">${[1,2,3,4,5].map(i=>`<button data-f="note" data-n="${i}" aria-label="${i} sur 5">★</button>`).join('')}</div><textarea id="comm" rows="2" placeholder="Bouche ample, finale sur la cerise…"></textarea><div class="acts"><button class="btn" data-f="valide">Valider l'ouverture</button><button class="btn ghost" data-f="annule">Annuler</button></div></div>`
+  :`<div class="acts"><button class="btn" data-f="ouvre" ${q(v)?'':'disabled'}>J'en ouvre une</button><button class="btn ghost" data-f="plus">+1 bouteille</button>${p.length?`<button class="btn ghost" data-f="voir">Voir dans le casier</button>`:''}</div>`}
   ${info.length?`<dl>${info.map(([k,x])=>`<dt>${k}</dt><dd>${esc(x)}</dd>`).join('')}</dl>`:''}
   ${notes.length?`<h3>Dégustations</h3><ul class="notes">${notes.map(n=>`<li>${etoiles(n.note)} <small class="mute">${dte(n.date)}</small>${n.comm?`<p>${esc(n.comm)}</p>`:''}</li>`).join('')}</ul>`:''}
   ${hist.length?`<h3>Mouvements</h3><ul class="hist">${hist.map(mvtLi).join('')}</ul>`:''}
   <div class="acts" style="margin-top:24px"><button class="btn ghost" data-f="modif">Modifier</button>${S.conf?`<button class="btn danger" data-f="supprOk">Confirmer la suppression</button><button class="lien" data-f="supprNon">Annuler</button>`:`<button class="lien" data-f="suppr">Supprimer ce vin</button>`}</div>`;
 }
 
+/* ---------- Formulaire avec choix des cases ---------- */
 function remplir(){
   const v=S.edit?byId(S.edit):null,f=$('#f');f.reset();
   $('#ftitre').textContent=v?'Modifier le vin':'Ajouter un vin';$('#fok').textContent=v?'Enregistrer':'Ajouter à la cave';
   if(v){for(const k of CHAMPS)f.elements[k].value=v[k]??'';f.elements.couleur.value=COUL[v.couleur]?v.couleur:'rouge'}
   else{f.elements.qte.value=1;f.elements.couleur.value='rouge'}
+  S.sel=new Set(v?places(v):[]);
+  if(S.preSlot&&!occupation()[S.preSlot])S.sel.add(S.preSlot);
+  renderPick();
 }
+function renderPick(){
+  const f=$('#f'),qt=Math.max(0,Math.round(+f.elements.qte.value||0)),c=(COUL[f.elements.couleur.value]||COUL.rouge)[1];
+  $('#pick').innerHTML=dessinCasier({mode:'pick',occ:occupation(),sel:S.sel,vinId:S.edit,couleur:c});
+  const n=S.sel.size;
+  $('#pickTxt').textContent=n?`${n} bouteille${pl(n)} placée${pl(n)} : ${[...S.sel].map(court).join(', ')}.`+(qt>n?` Encore ${qt-n} à placer.`:''):`Touchez les cases où vous rangez ${qt>1?'les '+qt+' bouteilles':'la bouteille'}. Vous pouvez aussi les ranger plus tard.`;
+}
+$('#pick').addEventListener('click',e=>{
+  const g=e.target.closest('[data-s]');if(!g)return;const id=g.dataset.s,o=occupation()[id];
+  if(o&&o.id!==S.edit){toast('Case occupée par '+titre(o));return}
+  if(S.sel.has(id))S.sel.delete(id);else S.sel.add(id);
+  const qe=$('#f').elements.qte;if(S.sel.size>(+qe.value||0))qe.value=S.sel.size;
+  renderPick();
+});
+$('#f').addEventListener('input',e=>{if(e.target.name==='qte'||e.target.name==='couleur')renderPick()});
+$('#f').addEventListener('change',e=>{if(e.target.name==='couleur')renderPick()});
 
-/* ---------- Événements ---------- */
 $('#f').addEventListener('submit',e=>{
   e.preventDefault();const f=e.target,d={};
   for(const k of CHAMPS)d[k]=f.elements[k].value.trim();
@@ -419,7 +521,8 @@ $('#f').addEventListener('submit',e=>{
   if(!d.nom){toast('Indiquez le nom du vin');f.elements.nom.focus();return}
   d.qte=Math.max(0,Math.round(d.qte||0));
   if(d.gardeDe&&d.gardeA&&d.gardeA<d.gardeDe){toast('La fin de garde doit suivre le début');return}
-  const old=S.edit?byId(S.edit):null;
+  const old=S.edit?byId(S.edit):null,occ=occupation();
+  d.places=[...S.sel].filter(p=>caseDe(p)&&(!occ[p]||(old&&occ[p].id===old.id))).slice(0,d.qte);
   const v={notes:[],...(old||{}),...d,id:old?old.id:uid(),cree:old&&old.cree||Date.now()};
   const delta=v.qte-(old?q(old):0);
   const m=delta?nv(v,delta>0?'entree':'sortie',Math.abs(delta),old?{ajust:true}:{}):null;
@@ -427,8 +530,9 @@ $('#f').addEventListener('submit',e=>{
   toast(old?'Modifications enregistrées':'Vin ajouté à la cave');
   S.edit=null;go('cave');ouvrirFiche(v.id);
 });
-$('#fannule').onclick=()=>{S.edit=null;go('cave')};
+$('#fannule').onclick=()=>{S.edit=null;history.length>1?history.back():go('cave')};
 
+/* ---------- Événements ---------- */
 document.addEventListener('click',e=>{
   const row=e.target.closest('.vin');if(!row)return;
   const v=byId(row.dataset.id);if(!v)return;
@@ -436,6 +540,13 @@ document.addEventListener('click',e=>{
   if(b){if(b.dataset.a==='plus')plus(v);else ouvrirFiche(v.id,true);return}
   ouvrirFiche(v.id);
 });
+$('#rack').addEventListener('click',e=>{
+  const g=e.target.closest('[data-s]');if(!g)return;const id=g.dataset.s,v=occupation()[id];
+  if(v)ouvrirFiche(v.id,false,id);
+  else{S.edit=null;S.preSlot=id;go('ajouter');toast('Nouveau vin en '+court(id))}
+});
+$('#trouve').addEventListener('input',e=>{S.recherche=e.target.value;renderAccueil()});
+$('#trouveRes').addEventListener('click',e=>{const b=e.target.closest('.res');if(b)ouvrirFiche(b.dataset.id)});
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&S.fiche)fermer();
   if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('vin'))ouvrirFiche(e.target.dataset.id);
@@ -445,12 +556,14 @@ $('#ov').addEventListener('click',e=>{
   const b=e.target.closest('[data-f]');if(!b)return;
   const v=byId(S.fiche),f=b.dataset.f;if(!v){fermer();return}
   if(f==='fermer')fermer();
-  else if(f==='ouvre'){S.ouvre=true;S.note=0;renderFiche();const c=$('#comm');c&&c.focus()}
+  else if(f==='ouvre'){S.ouvre=true;S.note=0;S.choix=null;renderFiche()}
   else if(f==='annule'){S.ouvre=false;renderFiche()}
+  else if(f==='choix'){S.choix=b.dataset.p;b.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b))}
   else if(f==='note'){S.note=+b.dataset.n;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.n<=S.note))}
-  else if(f==='valide'){const c=$('#comm').value.trim();S.ouvre=false;boire(v,S.note,c);renderFiche()}
+  else if(f==='valide'){const c=$('#comm').value.trim(),ch=S.choix||choixDefaut(v);S.ouvre=false;S.slot=null;boire(v,S.note,c,ch);renderFiche()}
   else if(f==='plus')plus(v);
-  else if(f==='modif'){S.edit=v.id;fermer();go('ajouter')}
+  else if(f==='voir'){fermer();S.recherche=v.nom||'';$('#trouve').value=S.recherche;go('accueil')}
+  else if(f==='modif'||f==='ranger'){S.edit=v.id;fermer();go('ajouter')}
   else if(f==='suppr'){S.conf=true;renderFiche()}
   else if(f==='supprNon'){S.conf=false;renderFiche()}
   else if(f==='supprOk'){fermer();commit(d=>{d.vins=d.vins.filter(y=>y.id!==v.id)},'Suppression : '+titre(v));toast('Vin supprimé')}
@@ -459,7 +572,34 @@ $('#ov').addEventListener('click',e=>{
 $('#q').addEventListener('input',e=>{S.q=e.target.value;renderListe()});
 $('#tri').addEventListener('change',e=>{S.tri=e.target.value;renderListe()});
 $('#epuises').addEventListener('change',e=>{S.epuises=e.target.checked;renderListe()});
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.filtre=b.dataset.c;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderListe()});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.filtre=b.dataset.c;document.querySelectorAll('#chips .chip').forEach(c=>c.setAttribute('aria-pressed',c===b));renderListe()});
+
+/* ---------- Réglages : casier ---------- */
+function renderCasEdit(){
+  const c=S.casEdit;
+  $('#cols').innerHTML=c.colonnes.map((k,i)=>`<div class="colrow" data-i="${i}"><div><label for="cn${i}">Colonne</label><input id="cn${i}" data-k="nom" maxlength="12" value="${esc(k.nom)}"></div><div><label for="cr${i}">Rangées</label><input id="cr${i}" data-k="rangees" type="number" inputmode="numeric" min="1" max="40" value="${k.rangees}"></div><div><label for="cc${i}">Cases par rangée</label><input id="cc${i}" data-k="cases" type="number" inputmode="numeric" min="1" max="20" value="${k.cases}"></div>${c.colonnes.length>1?`<button type="button" class="lien" data-del="${i}">Retirer</button>`:'<span></span>'}</div>`).join('');
+  $('#haut').checked=c.haut;
+  const tot=c.colonnes.reduce((a,k)=>a+k.rangees*k.cases,0);
+  $('#casTot').textContent=`${tot} emplacement${pl(tot)} au total.`;
+  $('#casWarn').hidden=!S.casConf;$('#savecas').textContent=S.casConf?'Confirmer':'Enregistrer le casier';
+}
+$('#cols').addEventListener('input',e=>{
+  const r=e.target.closest('.colrow');if(!r)return;const k=S.casEdit.colonnes[+r.dataset.i],f=e.target.dataset.k;
+  k[f]=f==='nom'?e.target.value:e.target.value;S.casConf=false;$('#casWarn').hidden=true;$('#savecas').textContent='Enregistrer le casier';
+  const v=valideCasier(S.casEdit);$('#casTot').textContent=`${v.colonnes.reduce((a,k)=>a+k.rangees*k.cases,0)} emplacements au total.`;
+});
+$('#cols').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;S.casEdit.colonnes.splice(+b.dataset.del,1);S.casConf=false;renderCasEdit()});
+$('#addcol').onclick=()=>{const c=S.casEdit.colonnes,l=c.length?c[c.length-1]:{rangees:11,cases:5};const nom=String.fromCharCode(65+Math.min(25,c.length));c.push({id:uid(),nom,rangees:l.rangees,cases:l.cases});S.casConf=false;renderCasEdit()};
+$('#haut').onchange=e=>{S.casEdit.haut=e.target.checked};
+$('#savecas').onclick=()=>{
+  for(const k of S.casEdit.colonnes)if(!String(k.nom).trim()){toast('Donnez un nom à chaque colonne');return}
+  const c=valideCasier(S.casEdit);
+  const perdues=S.vins.reduce((a,v)=>a+places(v).filter(p=>!caseDe(p,c)).length,0);
+  if(perdues&&!S.casConf){S.casConf=true;$('#casWarn').textContent=`Attention : ${perdues} bouteille${pl(perdues)} se trouve${perdues>1?'nt':''} dans des cases qui n'existeront plus. Elle${pl(perdues)} ${perdues>1?'seront':'sera'} à ranger de nouveau.`;renderCasEdit();return}
+  S.casConf=false;
+  commit(d=>{d.casier=clone(c);for(const v of d.vins)if(Array.isArray(v.places))v.places=v.places.filter(p=>caseDe(p,c))},'Casier modifié');
+  toast('Casier enregistré');go('accueil');
+};
 
 /* Réglages : clé d'accès, sauvegarde */
 $('#fcle').addEventListener('submit',async e=>{
@@ -475,28 +615,28 @@ $('#fcle').addEventListener('submit',async e=>{
 });
 $('#oublier').onclick=()=>{TOKEN='';ls.del('macave.token');ls.del('macave.cache');S.vins=[];S.mvts=[];etat('Non connecté');render();toast('Cet appareil est déconnecté')};
 $('#exp').onclick=()=>{
-  const blob=new Blob([JSON.stringify({version:1,maj:Date.now(),vins:S.vins,mvts:S.mvts},null,1)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({version:2,maj:Date.now(),casier:S.casier,vins:S.vins,mvts:S.mvts},null,1)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ma-cave-'+new Date().toISOString().slice(0,10)+'.json';
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
 };
 $('#imp').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  try{const d=propre(JSON.parse(await f.text()));S.imp=d;
-    $('#imptxt').textContent=`Ce fichier contient ${d.vins.length} vin${d.vins.length>1?'s':''}. Il remplacera toute la cave actuelle (${S.vins.length} vin${S.vins.length>1?'s':''}).`;$('#impconf').hidden=false}
+  try{const raw=JSON.parse(await f.text()),d=propre(raw);d.avecCasier=!!(raw&&raw.casier);S.imp=d;
+    $('#imptxt').textContent=`Ce fichier contient ${d.vins.length} vin${pl(d.vins.length)}. Il remplacera toute la cave actuelle (${S.vins.length} vin${pl(S.vins.length)}).`;$('#impconf').hidden=false}
   catch(err){toast("Ce fichier n'est pas une sauvegarde de Ma Cave.")}
 });
 $('#impno').onclick=()=>{S.imp=null;$('#impconf').hidden=true};
-$('#impok').onclick=()=>{const d=S.imp;if(!d)return;S.imp=null;$('#impconf').hidden=true;commit(D=>{D.vins=d.vins.map(v=>({...v}));D.mvts=d.mvts.slice()},"Import d'une sauvegarde");toast('Sauvegarde importée')};
+$('#impok').onclick=()=>{const d=S.imp;if(!d)return;S.imp=null;$('#impconf').hidden=true;commit(D=>{D.vins=d.vins.map(v=>({...v}));D.mvts=d.mvts.slice();if(d.avecCasier)D.casier=clone(d.casier)},"Import d'une sauvegarde");toast('Sauvegarde importée')};
 
 /* ---------- Démarrage ---------- */
 window.addEventListener('hashchange',route);
-try{const c=JSON.parse(ls.get('macave.cache')||'null');if(c&&TOKEN){const d=propre(c);S.vins=d.vins;S.mvts=d.mvts}}catch(e){}
+try{const c=JSON.parse(ls.get('macave.cache')||'null');if(c&&TOKEN){const d=propre(c);S.vins=d.vins;S.mvts=d.mvts;S.casier=d.casier}}catch(e){}
 if(!TOKEN){S.charge=false;etat('Non connecté');if(!location.hash)location.hash='reglages'}
 else{if(S.vins.length)S.charge=false;etat('Connexion…')}
 route();
 recharger();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')recharger()});
-setInterval(()=>{if(document.visibilityState==='visible')recharger()},60000);
+setInterval(()=>{if(document.visibilityState==='visible'&&!S.fiche)recharger()},60000);
 }
 </script>
 </body></html>
